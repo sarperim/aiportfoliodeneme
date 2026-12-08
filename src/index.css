@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+@theme {
+  /* Dusk Ridge Palette */
+  --color-dusk-rose: #E89DA2;
+  --color-dusk-peach: #F5C4C0;
+
+  --color-light-primary: #2E345D;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #454B75;
+  --color-light-on-primary-container: #B7BCED;
+  --color-light-secondary: #7F5066;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #FDC1DB;
+  --color-light-on-secondary-container: #7A4C62;
+  --color-light-tertiary: #5C262E;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #783C44;
+  --color-light-on-tertiary-container: #FBAAB2;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FFDAD6;
+  --color-light-on-error-container: #93000A;
+  --color-light-background: #FCF8FC;
+  --color-light-on-background: #1B1B1E;
+  --color-light-surface: #FCF8FC;
+  --color-light-surface-dim: #DCD9DD;
+  --color-light-surface-bright: #FCF8FC;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F6F2F7;
+  --color-light-surface-container: #F0EDF1;
+  --color-light-surface-container-high: #EAE7EB;
+  --color-light-surface-container-highest: #E4E1E6;
+  --color-light-on-surface: #1B1B1E;
+  --color-light-surface-variant: #E3E1EC;
+  --color-light-on-surface-variant: #46464E;
+  --color-light-outline: #77767F;
+  --color-light-outline-variant: #C7C5CF;
+  --color-light-inverse-surface: #303033;
+  --color-light-inverse-on-surface: #F3F0F4;
+  --color-light-inverse-primary: #BEC3F5;
+
+  /* Typography */
+  --font-display: "Outfit", sans-serif;
+  --font-headline: "Outfit", sans-serif;
+  --font-title: "Outfit", sans-serif;
+  --font-body: "Lato", sans-serif;
+  --font-label: "Lato", sans-serif;
+  --font-mono: "Source Code Pro", monospace;
+
+  /* Spacing Rhythm (8px base, 4px half-steps) */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 48px;
+  --spacing-page-margin: 24px;
+
+  /* Shapes */
+  --radius-sm: 6px;
+  --radius-DEFAULT: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  /* Motion */
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Type Scale Utilities matching Dusk Ridge Design System */
+.text-display-lg {
+  font-size: 44px;
+  line-height: 50px;
+  letter-spacing: -0.75px;
+  font-weight: 600;
+}
+
+.text-display-lg-mobile {
+  font-size: 32px;
+  line-height: 38px;
+  letter-spacing: -0.5px;
+  font-weight: 600;
+}
+
+.text-headline-lg {
+  font-size: 28px;
+  line-height: 34px;
+  letter-spacing: -0.25px;
+  font-weight: 600;
+}
+
+.text-headline-md {
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: -0.15px;
+  font-weight: 600;
+}
+
+.text-title-lg {
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: 0px;
+  font-weight: 600;
+}
+
+.text-title-md {
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: 0px;
+  font-weight: 500;
+}
+
+.text-body-lg {
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0px;
+  font-weight: 400;
+}
+
+.text-body-md {
+  font-size: 14px;
+  line-height: 21px;
+  letter-spacing: 0.1px;
+  font-weight: 400;
+}
+
+.text-label-lg {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  font-weight: 700;
+}
+
+.text-label-sm {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  font-weight: 500;
+}
+
+.duration-state-change {
+  transition-duration: 120ms;
+}
+
+.duration-surface-enter {
+  transition-duration: 220ms;
+}
+
+html {
+  background-color: #FCF8FC;
+  color: #1B1B1E;
+}
