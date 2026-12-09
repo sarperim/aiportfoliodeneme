@@ -1,155 +1,144 @@
-export interface Project {
+export type StackCategory = 'all' | 'backend' | 'devops' | 'ai';
+
+export interface StackItem {
+  label: string;
+  category: Exclude<StackCategory, 'all'>;
+}
+
+export interface ProjectItem {
   id: string;
   title: string;
-  meta: string;
-  summary: string;
-  year: string;
-  role: string;
+  subtitle: string;
+  badge: string;
+  description: string;
   tags: string[];
-  metrics: { label: string; value: string }[];
-  details: string[];
+  primaryLink?: {
+    label: string;
+    href: string;
+  };
+  secondaryText?: string;
+  repoLink: {
+    label: string;
+    href: string;
+    emphasize?: boolean;
+  };
 }
 
 export interface ExperienceItem {
   id: string;
-  period: string;
   role: string;
-  company: string;
+  period: string;
   description: string;
-  tags: string[];
 }
 
 export const PROFILE = {
+  domain: 'sarperim.dev',
+  status: '2027 Mezunu · Açık',
+  discipline: 'Bilgisayar Mühendisliği · Backend & DevOps',
+  location: 'Mersin / İstanbul',
   name: 'Sarp Erim Ercan',
-  title: 'Computer Engineer',
-  focusBadge: 'Backend · Product Management · Forward Deployed',
-  headline: 'Building resilient backend systems and shipping them with customers.',
-  bio: "I'm a computer engineer who works across distributed backend architecture, product scoping, and hands-on enterprise deployment. I turn ambiguous customer bottlenecks into reliable, measurable software.",
-  email: 'sarp@ercan.dev',
-  location: 'San Francisco, CA · Open to Backend, PM, and FDE roles',
-  githubUrl: 'https://github.com',
-  linkedinUrl: 'https://linkedin.com',
+  bio: 'ODTÜ Kuzey Kıbrıs Kampüsü Bilgisayar Mühendisliği öğrencisi. Sade ve güvenilir .NET / NestJS backend servisleri, Docker tabanlı bulut mimarileri ve spec-driven AI-Native iş akışları geliştiriyorum.',
+  email: 'ercansarperim@gmail.com',
+  githubUrl: 'https://github.com/sarperim',
+  linkedinUrl: 'https://linkedin.com/in/sarpercan',
+  websiteUrl: 'https://degerli.tech',
+  websiteLabel: 'degerli.tech',
+  stackSignature: 'Vite · React · TS · Tailwind · Motion',
 } as const;
 
-export const PROJECTS: Project[] = [
+export const EDUCATION = {
+  label: 'Eğitim',
+  school: 'ODTÜ Kuzey Kıbrıs',
+  degree: 'Bilgisayar Mühendisliği (B.S.)',
+  details: 'İngilizce Eğitim · Beklenen Mezuniyet: Ocak 2027',
+  languagesLabel: 'Diller',
+  languagesValue: 'TR · EN',
+  focusLabel: 'Odak',
+  focusValue: 'AI-Native',
+} as const;
+
+export const PROJECTS: ProjectItem[] = [
   {
-    id: 'distributed-rate-limiter',
-    title: 'Distributed Rate Limiter',
-    meta: 'Backend · Go, Redis, gRPC',
-    summary:
-      'Token-bucket service sustaining 45k req/s with sub-2ms p99 overhead across multi-region edge clusters.',
-    year: '2025',
-    role: 'Backend Architecture',
-    tags: ['Go', 'Kubernetes'],
-    metrics: [
-      { label: 'Sustained Throughput', value: '45k req/s' },
-      { label: 'p99 Overhead', value: '< 2ms' },
-      { label: 'Edge Regions', value: '4 clusters' },
-    ],
-    details: [
-      'Designed an atomic Lua-backed token-bucket protocol in Redis with local in-memory burst allowances to absorb regional traffic spikes.',
-      'Exposed a low-allocation gRPC check API in Go with automatic fail-open circuit breaking and Prometheus latency histograms.',
-      'Rolled out zero-downtime policy updates across Kubernetes edge clusters, eliminating noisy-neighbor cascading timeouts.',
-    ],
+    id: 'degerli',
+    title: 'Değerli',
+    subtitle: 'BIST 100 Değer Yatırımı Platformu · Kurucu',
+    badge: 'Prod',
+    description:
+      '100+ gereksinimi 200+ test senaryosuna bağlayan spec-driven iş akışıyla geliştirildi. Linux VPS üzerinde Docker Compose, CI/CD ve HTTPS ile yayında.',
+    tags: ['.NET 10', 'PostgreSQL', 'React / TS', 'Docker Compose'],
+    primaryLink: {
+      label: 'degerli.tech',
+      href: 'https://degerli.tech',
+    },
+    repoLink: {
+      label: 'github.com/sarperim/degerli',
+      href: 'https://github.com/sarperim/degerli',
+      emphasize: false,
+    },
   },
   {
-    id: 'enterprise-onboarding-copilot',
-    title: 'Enterprise Onboarding Copilot',
-    meta: 'FDE & PM · TypeScript, Postgres',
-    summary:
-      'Embedded with 12 enterprise accounts to cut data-pipeline integration time from 3 weeks to 4 days.',
-    year: '2025',
-    role: 'Forward Deployed & PM',
-    tags: ['TypeScript', 'PostgreSQL', 'Product Discovery'],
-    metrics: [
-      { label: 'Integration Time', value: '3 wks → 4 days' },
-      { label: 'Enterprise Accounts', value: '12 deployed' },
-      { label: 'Schema Error Drop', value: '-72%' },
-    ],
-    details: [
-      'Shadowed customer data engineers across 12 deployments to map recurring schema-drift and auth-handoff bottlenecks.',
-      'Scoped and shipped a guided TypeScript & PostgreSQL connector validator that surfaces mapping mismatches before production cutover.',
-      'Turned field playbooks into self-serve product templates, freeing forward deployed engineers to focus on high-value custom workflows.',
-    ],
+    id: 'careersea',
+    title: 'CareerSEA',
+    subtitle: 'AI Destekli Kariyer Danışmanı · Full-Stack & DevOps',
+    badge: 'Capstone',
+    description:
+      'C# servisini Python AI motorundan ayıran konteynerize mimari (.NET Aspire, Azure Container Apps). JWT korumalı PostgreSQL + EF Core backend ve hata toleranslı REST API sözleşmeleri.',
+    tags: ['.NET Aspire', 'ASP.NET Core', 'Azure Container Apps', 'EF Core'],
+    secondaryText: '3 Kişilik Ekip',
+    repoLink: {
+      label: 'github.com/sarperim/CareerSEA',
+      href: 'https://github.com/sarperim/CareerSEA',
+      emphasize: true,
+    },
   },
-  {
-    id: 'telemetry-cost-explorer',
-    title: 'Telemetry Cost Explorer',
-    meta: 'PM & Backend · Python, ClickHouse',
-    summary:
-      'Defined product spec and built attribution queries that lowered customer observability spend by 28%.',
-    year: '2024',
-    role: 'Product Management & Backend',
-    tags: ['Python', 'Product Discovery'],
-    metrics: [
-      { label: 'Observability Spend', value: '-28%' },
-      { label: 'Query Latency', value: '340ms p95' },
-      { label: 'Adoption', value: '84% of teams' },
-    ],
-    details: [
-      'Authored the PRD after interviewing 20+ platform leads struggling to pinpoint high-cardinality log and metric producers.',
-      'Built Python ingestion rollups and materialized ClickHouse views to attribute telemetry volume by service, team, and release SHA.',
-      'Paired spend breakdowns with one-click retention and sampling recommendations that paid for themselves within the first billing cycle.',
-    ],
-  },
-  {
-    id: 'event-replay-engine',
-    title: 'Event Replay Engine',
-    meta: 'Backend · Rust, Kafka, S3',
-    summary:
-      'Deterministic webhook replay CLI and worker pool recovering 1.4M failed events with zero duplicates.',
-    year: '2023',
-    role: 'Distributed Systems',
-    tags: ['Kafka', 'Kubernetes'],
-    metrics: [
-      { label: 'Recovered Events', value: '1.4M+' },
-      { label: 'Duplicate Deliveries', value: '0' },
-      { label: 'Recovery Window', value: '< 12 min' },
-    ],
-    details: [
-      'Built an idempotent dead-letter archive pipeline streaming failed Kafka partitions to partitioned Parquet snapshots in S3.',
-      'Implemented a deterministic replay CLI with time-range slicing, per-tenant rate caps, and dry-run payload inspection.',
-      'Verified end-to-end delivery guarantees with idempotency keys, cutting incident recovery from hours of manual scripts to minutes.',
-    ],
-  },
+];
+
+export const STACK_FILTERS: { id: StackCategory; label: string }[] = [
+  { id: 'all', label: 'Tümü' },
+  { id: 'backend', label: 'Backend' },
+  { id: 'devops', label: 'Cloud & DevOps' },
+  { id: 'ai', label: 'AI-Native' },
+];
+
+export const STACK_ITEMS: StackItem[] = [
+  { label: 'C# / .NET 10', category: 'backend' },
+  { label: 'ASP.NET Core', category: 'backend' },
+  { label: 'EF Core', category: 'backend' },
+  { label: 'NestJS / Prisma', category: 'backend' },
+  { label: 'PostgreSQL / MSSQL', category: 'backend' },
+  { label: 'C / SQL', category: 'backend' },
+  { label: 'REST API & JWT', category: 'backend' },
+  { label: 'Docker & Compose', category: 'devops' },
+  { label: 'Linux VPS', category: 'devops' },
+  { label: 'GitHub Actions', category: 'devops' },
+  { label: 'Azure Container Apps', category: 'devops' },
+  { label: 'Git / GitLab', category: 'devops' },
+  { label: 'Spec-Driven AI', category: 'ai' },
+  { label: 'AGENTS.md & MCP', category: 'ai' },
+  { label: 'Agile / Scrum', category: 'ai' },
 ];
 
 export const EXPERIENCE: ExperienceItem[] = [
   {
-    id: 'meridian-ai',
-    period: '2024 – Present',
-    role: 'Forward Deployed Engineer',
-    company: 'Meridian AI',
+    id: 'adesso',
+    role: 'adesso Turkey · AI-Native Fellowship Stajyeri',
+    period: 'Tem–Ağu 2026 · İstanbul',
     description:
-      'Partnered with enterprise engineering teams to deploy custom ingestion connectors, translate field feedback into roadmap specs, and close $1.8M in expansion ARR.',
-    tags: ['TypeScript', 'Python', 'Kubernetes', 'Product Discovery'],
+      "20+ kişilik Agile ekipte NestJS, Prisma ve PostgreSQL ile greenfield ATS MVP backend'i (iş ilanı yaşam döngüsü, Kanban işe alım hattı) ve spec-to-code araç zinciriyle birim testli CV API'leri geliştirildi.",
   },
   {
-    id: 'kestrel-cloud',
-    period: '2022 – 2024',
-    role: 'Software Engineer, Backend',
-    company: 'Kestrel Cloud',
+    id: 'beko',
+    role: 'Beko Corporate · Dijital Üretim Sistemleri Stajyeri',
+    period: 'Tem–Ağu 2025 · Eskişehir',
     description:
-      'Owned core billing metering pipelines in Go and PostgreSQL, cutting reconciliation latency by 64% and eliminating monthly invoice drift.',
-    tags: ['Go', 'PostgreSQL', 'Kafka'],
-  },
-  {
-    id: 'northstar-labs',
-    period: '2021 – 2022',
-    role: 'Associate Product Engineer',
-    company: 'Northstar Labs',
-    description:
-      'Ran 30+ developer interviews, wrote PRDs, and shipped the self-serve API key management console.',
-    tags: ['TypeScript', 'PostgreSQL', 'Product Discovery'],
+      "Depo Yönetim Sistemi (WMS) arayüzü Kotlin'den React Native'e taşındı; eski VB6 RFID test aracı C# (RS-232) diline geçirilerek Siemens RFID donanım protokol uyumsuzluğu tespit edildi.",
   },
 ];
 
-export const CORE_STACK = [
-  'Go',
-  'Python',
-  'TypeScript',
-  'PostgreSQL',
-  'Kafka',
-  'Kubernetes',
-  'Product Discovery',
-] as const;
+export const COMMUNITY = {
+  eyebrow: 'Topluluk Çalışmaları · Teknik Koordinatör',
+  title: 'METU NCC AI Society',
+  description:
+    'Kampüs çapında yapay zeka etkinlikleri organize ettim ve farklı disiplinlerden öğrencilere çoklu ajan iş akışlarını (AGENTS.md, Playwright MCP) öğreten uygulamalı atölyeler tasarladım.',
+  tags: ['AGENTS.md', 'Playwright MCP', 'Multi-Agent Workflows'],
+} as const;

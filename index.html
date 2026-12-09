@@ -1,26 +1,36 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="tr" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sarp Erim Ercan — Computer Engineer</title>
+    <title>Sarp Erim Ercan — Bento Grid Portfolyo</title>
+    <meta
+      name="description"
+      content="Sarp Erim Ercan — ODTÜ Kuzey Kıbrıs Kampüsü Bilgisayar Mühendisliği öğrencisi. .NET / NestJS backend servisleri, Docker tabanlı bulut mimarileri ve spec-driven AI-Native iş akışları."
+    />
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232E345D'/%3E%3Ccircle cx='12' cy='11' r='4.5' fill='%23F5C4C0'/%3E%3Cpath d='M3 25L12.5 14.5L19 21L23.5 16.5L29 25Z' fill='%23E89DA2'/%3E%3C/svg%3E"
-    />
-    <meta
-      name="description"
-      content="Portfolio of Sarp Erim Ercan — Computer Engineer working across Backend Engineering, Product Management, and Forward Deployed Engineering."
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232B5B84'/%3E%3Crect x='6' y='6' width='11' height='8' rx='2' fill='%23FFFFFF'/%3E%3Crect x='19' y='6' width='7' height='8' rx='2' fill='%2393B8D8'/%3E%3Crect x='6' y='16' width='7' height='10' rx='2' fill='%2393B8D8'/%3E%3Crect x='15' y='16' width='11' height='10' rx='2' fill='%23FFFFFF'/%3E%3C/svg%3E"
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Outfit:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Lato:wght@400;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function initTheme() {
+        try {
+          var saved = localStorage.getItem('sarperim-theme');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary">
+  <body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface antialiased transition-colors duration-state-change ease-state-change">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

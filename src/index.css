@@ -1,155 +1,146 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  /* Dusk Ridge Palette */
-  --color-dusk-rose: #E89DA2;
-  --color-dusk-peach: #F5C4C0;
+  /* Semantic & Accent Colors */
+  --color-accent: #2B5B84;
+  --color-on-accent: #FFFFFF;
+  --color-success: #15803D;
+  --color-on-success: #FFFFFF;
 
-  --color-light-primary: #2E345D;
+  /* Light Theme Palette */
+  --color-light-primary: #2B5B84;
   --color-light-on-primary: #FFFFFF;
-  --color-light-primary-container: #454B75;
-  --color-light-on-primary-container: #B7BCED;
-  --color-light-secondary: #7F5066;
-  --color-light-on-secondary: #FFFFFF;
-  --color-light-secondary-container: #FDC1DB;
-  --color-light-on-secondary-container: #7A4C62;
-  --color-light-tertiary: #5C262E;
-  --color-light-on-tertiary: #FFFFFF;
-  --color-light-tertiary-container: #783C44;
-  --color-light-on-tertiary-container: #FBAAB2;
-  --color-light-error: #BA1A1A;
-  --color-light-on-error: #FFFFFF;
-  --color-light-error-container: #FFDAD6;
-  --color-light-on-error-container: #93000A;
-  --color-light-background: #FCF8FC;
-  --color-light-on-background: #1B1B1E;
-  --color-light-surface: #FCF8FC;
-  --color-light-surface-dim: #DCD9DD;
-  --color-light-surface-bright: #FCF8FC;
+  --color-light-primary-container: #2B5B84;
+  --color-light-on-primary-container: #FFFFFF;
+  --color-light-surface: #F7F7F6;
   --color-light-surface-container-lowest: #FFFFFF;
-  --color-light-surface-container-low: #F6F2F7;
-  --color-light-surface-container: #F0EDF1;
-  --color-light-surface-container-high: #EAE7EB;
-  --color-light-surface-container-highest: #E4E1E6;
-  --color-light-on-surface: #1B1B1E;
-  --color-light-surface-variant: #E3E1EC;
-  --color-light-on-surface-variant: #46464E;
-  --color-light-outline: #77767F;
-  --color-light-outline-variant: #C7C5CF;
-  --color-light-inverse-surface: #303033;
-  --color-light-inverse-on-surface: #F3F0F4;
-  --color-light-inverse-primary: #BEC3F5;
+  --color-light-surface-container-low: #F1F1EF;
+  --color-light-surface-container: #E8E8E5;
+  --color-light-surface-container-high: #DFDFDB;
+  --color-light-on-surface: #1C1C1A;
+  --color-light-on-surface-variant: #575752;
+  --color-light-outline: #73736D;
+  --color-light-outline-variant: #E3E3DF;
 
-  /* Typography */
-  --font-display: "Outfit", sans-serif;
-  --font-headline: "Outfit", sans-serif;
-  --font-title: "Outfit", sans-serif;
-  --font-body: "Lato", sans-serif;
-  --font-label: "Lato", sans-serif;
-  --font-mono: "Source Code Pro", monospace;
+  /* Dark Theme Palette */
+  --color-dark-primary: #93B8D8;
+  --color-dark-on-primary: #0F2233;
+  --color-dark-primary-container: #2B5B84;
+  --color-dark-on-primary-container: #FFFFFF;
+  --color-dark-surface: #121214;
+  --color-dark-surface-container-lowest: #0D0D0F;
+  --color-dark-surface-container-low: #18181B;
+  --color-dark-surface-container: #202024;
+  --color-dark-surface-container-high: #27272C;
+  --color-dark-on-surface: #EDEDEB;
+  --color-dark-on-surface-variant: #A1A19B;
+  --color-dark-outline: #8C8C86;
+  --color-dark-outline-variant: #27272B;
 
-  /* Spacing Rhythm (8px base, 4px half-steps) */
-  --spacing-gutter-xs: 4px;
-  --spacing-gutter-sm: 8px;
-  --spacing-gutter-md: 16px;
-  --spacing-gutter-lg: 24px;
-  --spacing-gutter-xl: 32px;
-  --spacing-section: 48px;
-  --spacing-page-margin: 24px;
-
-  /* Shapes */
-  --radius-sm: 6px;
-  --radius-DEFAULT: 8px;
+  /* Border Radii */
+  --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
+  --radius-bento: 20px;
   --radius-full: 9999px;
 
-  /* Motion */
-  --ease-state-change: ease-out;
-  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  /* Spacing Rhythm */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 12px;
+  --spacing-gutter-lg: 20px;
+  --spacing-gutter-xl: 28px;
+  --spacing-card-padding: 28px;
+  --spacing-section: 36px;
+
+  /* Typography Families */
+  --font-display: "Geist", sans-serif;
+  --font-headline: "Geist", sans-serif;
+  --font-title: "Geist", sans-serif;
+  --font-body: "Lato", sans-serif;
+  --font-label: "Geist Mono", monospace;
+
+  /* Motion Easing */
+  --ease-state-change: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-card-hover: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-surface-enter: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Type Scale Utilities matching Dusk Ridge Design System */
-.text-display-lg {
-  font-size: 44px;
-  line-height: 50px;
-  letter-spacing: -0.75px;
+/* Stitch Design System Typography Scale */
+@utility text-display-lg {
+  font-size: 38px;
+  line-height: 44px;
+  letter-spacing: -0.03em;
   font-weight: 600;
 }
 
-.text-display-lg-mobile {
-  font-size: 32px;
-  line-height: 38px;
-  letter-spacing: -0.5px;
-  font-weight: 600;
-}
-
-.text-headline-lg {
+@utility text-display-lg-mobile {
   font-size: 28px;
   line-height: 34px;
-  letter-spacing: -0.25px;
+  letter-spacing: -0.02em;
   font-weight: 600;
 }
 
-.text-headline-md {
+@utility text-headline-lg {
   font-size: 22px;
   line-height: 28px;
-  letter-spacing: -0.15px;
+  letter-spacing: -0.02em;
   font-weight: 600;
 }
 
-.text-title-lg {
-  font-size: 18px;
+@utility text-headline-md {
+  font-size: 17px;
   line-height: 24px;
-  letter-spacing: 0px;
+  letter-spacing: -0.01em;
   font-weight: 600;
 }
 
-.text-title-md {
-  font-size: 16px;
-  line-height: 22px;
-  letter-spacing: 0px;
-  font-weight: 500;
-}
-
-.text-body-lg {
-  font-size: 16px;
-  line-height: 24px;
-  letter-spacing: 0px;
-  font-weight: 400;
-}
-
-.text-body-md {
-  font-size: 14px;
-  line-height: 21px;
-  letter-spacing: 0.1px;
-  font-weight: 400;
-}
-
-.text-label-lg {
-  font-size: 14px;
+@utility text-title-sm {
+  font-size: 15px;
   line-height: 20px;
-  letter-spacing: 0.1px;
-  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-weight: 600;
 }
 
-.text-label-sm {
-  font-family: var(--font-mono);
+@utility text-body-md {
+  font-size: 15px;
+  line-height: 23px;
+  letter-spacing: 0em;
+  font-weight: 400;
+}
+
+@utility text-body-sm {
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0em;
+  font-weight: 400;
+}
+
+@utility text-label-md {
   font-size: 12px;
   line-height: 16px;
-  letter-spacing: 0.2px;
+  letter-spacing: 0.01em;
   font-weight: 500;
 }
 
-.duration-state-change {
-  transition-duration: 120ms;
+@utility text-label-sm {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+  font-weight: 500;
 }
 
-.duration-surface-enter {
-  transition-duration: 220ms;
+/* Custom Transition Durations */
+@utility duration-state-change {
+  transition-duration: 150ms;
 }
 
-html {
-  background-color: #FCF8FC;
-  color: #1B1B1E;
+@utility duration-card-hover {
+  transition-duration: 200ms;
+}
+
+@utility duration-surface-enter {
+  transition-duration: 320ms;
 }

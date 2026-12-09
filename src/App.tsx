@@ -1,26 +1,33 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MotionConfig, motion } from 'motion/react';
-import { ArrowUpRight, Check, Compass, Mail, X } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Mail, Moon, Sun } from 'lucide-react';
 import {
-  CORE_STACK,
+  COMMUNITY,
+  EDUCATION,
   EXPERIENCE,
   PROFILE,
   PROJECTS,
-  type Project,
+  STACK_FILTERS,
+  STACK_ITEMS,
+  type StackCategory,
 } from './data/portfolio';
-import { ProjectModal } from './components/ProjectModal';
 
-type CopySource = 'header' | 'hero' | 'footer' | 'modal' | null;
+const CARD_EASE = [0.16, 1, 0.3, 1] as const;
 
-const SECTION_TRANSITION = {
-  duration: 0.22,
-  ease: [0.2, 0, 0, 1] as const,
-};
+const cardMotion = (delay: number) => ({
+  initial: { opacity: 0.92, y: 6 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.22, delay, ease: CARD_EASE },
+});
 
 export function App() {
-  const [copiedSource, setCopiedSource] = useState<CopySource>(null);
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [activeStack, setActiveStack] = useState<string | null>(null);
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    if (typeof document === 'undefined') return false;
+    return document.documentElement.classList.contains('dark');
+  });
+  const [activeStackCategory, setActiveStackCategory] =
+    useState<StackCategory>('all');
+  const [emailCopied, setEmailCopied] = useState(false);
   const copyTimeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -31,337 +38,432 @@ export function App() {
     };
   }, []);
 
-  const handleCopyEmail = useCallback((source: Exclude<CopySource, null>) => {
+  const handleToggleTheme = useCallback(() => {
+    setIsDark((prev) => {
+      const next = !prev;
+      document.documentElement.classList.toggle('dark', next);
+      try {
+        localStorage.setItem('sarperim-theme', next ? 'dark' : 'light');
+      } catch {
+        // Ignore storage errors in restricted contexts
+      }
+      return next;
+    });
+  }, []);
+
+  const handleCopyEmail = useCallback(() => {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(PROFILE.email).catch(() => {});
     }
-    setCopiedSource(source);
+    setEmailCopied(true);
     if (copyTimeoutRef.current !== null) {
       window.clearTimeout(copyTimeoutRef.current);
     }
     copyTimeoutRef.current = window.setTimeout(() => {
-      setCopiedSource(null);
+      setEmailCopied(false);
     }, 1800);
   }, []);
 
-  const toggleStackFilter = (skill: string) => {
-    setActiveStack((current) => (current === skill ? null : skill));
-  };
+  const visibleStackItems =
+    activeStackCategory === 'all'
+      ? STACK_ITEMS
+      : STACK_ITEMS.filter((item) => item.category === activeStackCategory);
 
   return (
     <MotionConfig reducedMotion="user">
-      {/* Subtle dusk horizon bar echoing the twilight ridge palette */}
-      <div
-        className="h-1 w-full bg-gradient-to-r from-light-primary-container via-light-secondary to-dusk-rose"
-        aria-hidden="true"
-      />
-
-      <div className="min-h-screen flex flex-col justify-between max-w-4xl mx-auto px-page-margin py-gutter-xl md:py-section">
-        {/* Compact Header */}
-        <header className="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-xl border-b border-light-outline-variant">
-          <a
-            href="#top"
-            className="flex flex-wrap items-baseline gap-x-gutter-sm gap-y-gutter-xs group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary rounded-sm"
-          >
-            <span className="font-headline text-title-lg text-light-on-surface group-hover:text-light-primary transition-colors duration-state-change ease-state-change">
-              {PROFILE.name}
-            </span>
-            <span className="text-label-sm text-light-secondary">
-              {PROFILE.title}
-            </span>
-          </a>
-
-          <nav
-            aria-label="Primary"
-            className="flex items-center gap-gutter-md sm:gap-gutter-lg"
-          >
-            <a
-              href="#work"
-              className="font-body text-body-md text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change ease-state-change"
-            >
-              Work
-            </a>
-            <a
-              href="#experience"
-              className="font-body text-body-md text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change ease-state-change"
-            >
-              Experience
-            </a>
-            <button
-              id="nav-contact-btn"
-              type="button"
-              onClick={() => handleCopyEmail('header')}
-              className="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary px-gutter-md sm:px-gutter-lg py-gutter-sm font-label text-label-lg text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary cursor-pointer"
-            >
-              {copiedSource === 'header' && (
-                <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
-              )}
-              <span>
-                {copiedSource === 'header' ? 'Copied!' : 'Get in touch'}
+      <div className="min-h-screen w-full px-gutter-lg py-gutter-xl md:px-gutter-xl md:py-section">
+        <div className="max-w-7xl mx-auto flex flex-col gap-gutter-lg">
+          {/* Top Utility Bar */}
+          <header className="flex flex-wrap items-center justify-between gap-gutter-md px-gutter-xs">
+            <div className="flex flex-wrap items-center gap-gutter-md">
+              <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                {PROFILE.domain}
               </span>
-            </button>
-          </nav>
-        </header>
-
-        {/* Main Content */}
-        <main id="top" className="flex flex-col gap-section py-section">
-          {/* Unified Engineering Profile Hero */}
-          <motion.section
-            aria-labelledby="hero-heading"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={SECTION_TRANSITION}
-            className="flex flex-col items-start gap-gutter-lg"
-          >
-            <a
-              href="#work"
-              className="inline-flex items-center gap-gutter-xs rounded-full bg-light-surface-container px-gutter-md py-gutter-xs text-label-sm text-light-primary transition-colors duration-state-change ease-state-change hover:bg-light-surface-variant focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
-            >
-              <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{PROFILE.focusBadge}</span>
-            </a>
-
-            <h1
-              id="hero-heading"
-              className="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance max-w-3xl"
-            >
-              {PROFILE.headline}
-            </h1>
-
-            <p className="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-prose">
-              {PROFILE.bio}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
-              <button
-                type="button"
-                onClick={() => handleCopyEmail('hero')}
-                className="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary px-gutter-lg py-gutter-sm font-label text-label-lg text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary cursor-pointer"
-              >
-                {copiedSource === 'hero' ? (
-                  <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
-                ) : (
-                  <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
-                )}
-                <span>
-                  {copiedSource === 'hero'
-                    ? `Copied ${PROFILE.email}`
-                    : 'Email me'}
+              <span className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary">
+                <span
+                  className="w-2 h-2 rounded-full bg-light-primary dark:bg-dark-primary"
+                  aria-hidden="true"
+                />
+                <span className="font-label text-label-md">
+                  {PROFILE.status}
                 </span>
-              </button>
+              </span>
+            </div>
 
+            <nav
+              className="flex items-center gap-gutter-sm"
+              aria-label="Hızlı erişim ve tema"
+            >
               <a
-                href="#experience"
-                className="inline-flex items-center justify-center gap-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-lg py-gutter-sm font-label text-label-lg text-light-primary transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
+                href={`mailto:${PROFILE.email}`}
+                className="inline-flex items-center justify-center gap-gutter-sm h-10 px-gutter-lg rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change ease-state-change hover:border-light-primary dark:hover:border-dark-primary hover:text-light-primary dark:hover:text-dark-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary"
               >
-                <span>View experience</span>
+                <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span className="font-label text-label-md">İletişim</span>
               </a>
 
-              <div className="flex items-center gap-gutter-md pl-gutter-xs">
+              <button
+                id="theme-toggle"
+                type="button"
+                onClick={handleToggleTheme}
+                aria-pressed={isDark}
+                aria-label="Koyu veya açık temaya geç"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface transition-all duration-state-change ease-state-change hover:border-light-primary dark:hover:border-dark-primary hover:text-light-primary dark:hover:text-dark-primary active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary cursor-pointer"
+              >
+                {isDark ? (
+                  <Sun className="w-[18px] h-[18px]" aria-hidden="true" />
+                ) : (
+                  <Moon className="w-[18px] h-[18px]" aria-hidden="true" />
+                )}
+              </button>
+            </nav>
+          </header>
+
+          {/* Main Bento Grid */}
+          <main className="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-12 gap-gutter-lg items-stretch">
+            {/* 1. Hero / Profile Card (8 cols) */}
+            <motion.article
+              {...cardMotion(0)}
+              className="md:col-span-6 lg:col-span-8 flex flex-col justify-between gap-gutter-xl p-card-padding rounded-bento bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"
+            >
+              <div className="flex flex-col gap-gutter-md">
+                <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <span className="font-label text-label-md text-light-primary dark:text-dark-primary">
+                    {PROFILE.discipline}
+                  </span>
+                  <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    {PROFILE.location}
+                  </span>
+                </div>
+
+                <h1 className="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+                  {PROFILE.name}
+                </h1>
+
+                <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose text-pretty">
+                  {PROFILE.bio}
+                </p>
+              </div>
+
+              <footer className="flex flex-wrap items-center gap-gutter-md">
                 <a
                   href={PROFILE.githubUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary rounded-sm"
+                  className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary"
                 >
-                  <span>GitHub</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  <span className="font-label text-label-md">
+                    GitHub&apos;da İncele
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                 </a>
+
                 <a
                   href={PROFILE.linkedinUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary rounded-sm"
+                  className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change ease-state-change hover:text-light-primary dark:hover:text-dark-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary"
                 >
-                  <span>LinkedIn</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  <span className="font-label text-label-md">LinkedIn</span>
+                  <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                 </a>
-              </div>
-            </div>
-          </motion.section>
 
-          {/* Selected Work */}
-          <motion.section
-            id="work"
-            aria-labelledby="work-heading"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ ...SECTION_TRANSITION, delay: 0.05 }}
-            className="flex flex-col gap-gutter-lg scroll-mt-gutter-xl"
-          >
-            <div className="flex flex-wrap items-baseline justify-between gap-gutter-md">
-              <div className="flex items-baseline gap-gutter-md">
-                <h2
-                  id="work-heading"
-                  className="font-headline text-headline-md text-light-on-surface"
+                <a
+                  href={PROFILE.websiteUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change ease-state-change hover:text-light-primary dark:hover:text-dark-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary"
                 >
-                  Selected work
+                  <span className="font-label text-label-md">
+                    {PROFILE.websiteLabel}
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                </a>
+              </footer>
+            </motion.article>
+
+            {/* 2. Education & Quick Snapshot Card (4 cols) */}
+            <motion.article
+              {...cardMotion(0.02)}
+              className="md:col-span-6 lg:col-span-4 flex flex-col justify-between gap-gutter-lg p-card-padding rounded-bento bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"
+            >
+              <header className="flex flex-col gap-gutter-xs">
+                <span className="font-label text-label-md text-light-primary dark:text-dark-primary">
+                  {EDUCATION.label}
+                </span>
+                <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
+                  {EDUCATION.school}
                 </h2>
-                {activeStack && (
-                  <button
-                    type="button"
-                    onClick={() => setActiveStack(null)}
-                    className="inline-flex items-center gap-gutter-xs rounded-sm bg-light-surface-container px-gutter-sm py-gutter-xs text-label-sm text-light-primary transition-colors duration-state-change hover:bg-light-surface-variant cursor-pointer"
-                  >
-                    <span>Filtered: {activeStack}</span>
-                    <X className="h-3 w-3" aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-              <span className="text-label-sm text-light-secondary tabular-nums">
-                2023–2026
-              </span>
-            </div>
+              </header>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch">
-              {PROJECTS.map((project) => {
-                const isMatched =
-                  !activeStack || project.tags.includes(activeStack);
-                return (
-                  <article
-                    key={project.id}
-                    className={`relative group h-full w-full text-left flex flex-col gap-gutter-sm rounded border p-gutter-lg transition-all duration-state-change ease-state-change focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-light-primary ${
-                      activeStack && isMatched
-                        ? 'border-light-primary bg-light-surface-container-low'
-                        : 'border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary hover:bg-light-surface-container-low'
-                    } ${activeStack && !isMatched ? 'opacity-45' : 'opacity-100'}`}
-                  >
-                    <header className="flex w-full items-start justify-between gap-gutter-sm">
-                      <div className="flex flex-col gap-gutter-xs">
-                        <h3 className="font-title text-title-lg text-light-on-surface group-hover:text-light-primary transition-colors duration-state-change">
-                          <button
-                            type="button"
-                            onClick={() => setSelectedProject(project)}
-                            className="text-left focus:outline-none after:absolute after:inset-0 after:content-[''] cursor-pointer"
-                          >
-                            {project.title}
-                          </button>
-                        </h3>
-                        <p className="text-label-sm text-light-secondary">
-                          {project.meta}
-                        </p>
-                      </div>
-                      <ArrowUpRight
-                        className="h-[18px] w-[18px] shrink-0 text-light-on-surface-variant group-hover:text-light-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-state-change"
-                        aria-hidden="true"
-                      />
-                    </header>
-                    <div>
-                      <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-                        {project.summary}
-                      </p>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </motion.section>
+              <div className="flex flex-col gap-gutter-md">
+                <div className="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container">
+                  <p className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">
+                    {EDUCATION.degree}
+                  </p>
+                  <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-balance">
+                    {EDUCATION.details}
+                  </p>
+                </div>
 
-          {/* Experience & Core Stack */}
-          <motion.section
-            id="experience"
-            aria-labelledby="experience-heading"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ ...SECTION_TRANSITION, delay: 0.1 }}
-            className="flex flex-col gap-gutter-lg scroll-mt-gutter-xl"
-          >
-            <h2
-              id="experience-heading"
-              className="font-headline text-headline-md text-light-on-surface"
-            >
-              Experience
-            </h2>
-
-            <div className="flex flex-col divide-y divide-light-outline-variant border-y border-light-outline-variant">
-              {EXPERIENCE.map((item) => {
-                const isMatched =
-                  !activeStack || item.tags.includes(activeStack);
-                return (
-                  <div
-                    key={item.id}
-                    className={`grid grid-cols-1 md:grid-cols-12 gap-gutter-sm py-gutter-md items-baseline transition-opacity duration-state-change ${
-                      activeStack && !isMatched ? 'opacity-45' : 'opacity-100'
-                    }`}
-                  >
-                    <span className="md:col-span-3 text-label-sm text-light-secondary tabular-nums">
-                      {item.period}
+                <div className="grid grid-cols-2 gap-gutter-sm">
+                  <div className="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container">
+                    <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant block">
+                      {EDUCATION.languagesLabel}
                     </span>
-                    <div className="md:col-span-9 flex flex-col gap-gutter-xs">
-                      <h3 className="font-title text-title-md text-light-on-surface">
-                        {item.role} · {item.company}
-                      </h3>
-                      <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-                        {item.description}
+                    <span className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">
+                      {EDUCATION.languagesValue}
+                    </span>
+                  </div>
+                  <div className="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container">
+                    <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant block">
+                      {EDUCATION.focusLabel}
+                    </span>
+                    <span className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">
+                      {EDUCATION.focusValue}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </motion.article>
+
+            {/* 3 & 4. Featured GitHub Projects (6 cols each) */}
+            {PROJECTS.map((project, index) => (
+              <motion.article
+                key={project.id}
+                {...cardMotion(0.04 + index * 0.02)}
+                className="md:col-span-3 lg:col-span-6 flex flex-col justify-between gap-gutter-lg p-card-padding rounded-bento bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant transition-colors duration-card-hover ease-card-hover hover:border-light-primary dark:hover:border-dark-primary"
+              >
+                <div className="flex flex-col gap-gutter-md">
+                  <header className="flex items-start justify-between gap-gutter-md">
+                    <div>
+                      <h2 className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">
+                        {project.title}
+                      </h2>
+                      <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                        {project.subtitle}
                       </p>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
+                    <span className="shrink-0 px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-md text-light-primary dark:text-dark-primary">
+                      {project.badge}
+                    </span>
+                  </header>
 
-            {/* Compact Stack & Focus Chips */}
-            <div
-              className="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs"
-              role="group"
-              aria-label="Filter highlights by core stack"
-            >
-              <span className="text-label-sm text-light-on-surface-variant pr-gutter-xs">
-                Core stack:
-              </span>
-              {CORE_STACK.map((skill) => {
-                const isActive = activeStack === skill;
-                return (
-                  <button
-                    key={skill}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => toggleStackFilter(skill)}
-                    className={`inline-flex items-center gap-gutter-xs rounded-sm border px-gutter-sm py-gutter-xs text-label-sm transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary cursor-pointer ${
-                      isActive
-                        ? 'border-light-primary bg-light-primary text-light-on-primary'
-                        : 'border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant hover:border-light-secondary hover:text-light-secondary'
+                  <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                    {project.description}
+                  </p>
+
+                  <div className="flex flex-wrap gap-gutter-xs">
+                    {project.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <footer className="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+                  {project.primaryLink ? (
+                    <a
+                      href={project.primaryLink.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary dark:text-dark-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary rounded-sm"
+                    >
+                      <span>{project.primaryLink.label}</span>
+                      <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      {project.secondaryText}
+                    </span>
+                  )}
+
+                  <a
+                    href={project.repoLink.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`inline-flex items-center gap-gutter-xs font-label text-label-md rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary ${
+                      project.repoLink.emphasize
+                        ? 'text-light-primary dark:text-dark-primary hover:underline'
+                        : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary transition-colors duration-state-change'
                     }`}
                   >
-                    <span>{skill}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </motion.section>
-        </main>
+                    <span>{project.repoLink.label}</span>
+                    {project.repoLink.emphasize && (
+                      <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    )}
+                  </a>
+                </footer>
+              </motion.article>
+            ))}
 
-        {/* Minimal Footer */}
-        <footer className="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-lg border-t border-light-outline-variant">
-          <span className="font-body text-body-md text-light-on-surface-variant">
-            {PROFILE.location}
-          </span>
-          <div className="flex items-center gap-gutter-md">
-            <button
-              type="button"
-              onClick={() => handleCopyEmail('footer')}
-              className="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary rounded-sm cursor-pointer"
+            {/* 5. Tech Stack Card with Interactive Filter (5 cols) */}
+            <motion.article
+              {...cardMotion(0.08)}
+              className="md:col-span-6 lg:col-span-5 flex flex-col justify-between gap-gutter-lg p-card-padding rounded-bento bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"
             >
-              {copiedSource === 'footer' && (
-                <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
-              )}
-              <span>
-                {copiedSource === 'footer'
-                  ? `Copied ${PROFILE.email}`
-                  : PROFILE.email}
-              </span>
-            </button>
-          </div>
-        </footer>
-      </div>
+              <div className="flex flex-col gap-gutter-md">
+                <header className="flex flex-col gap-gutter-xs">
+                  <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
+                    Teknoloji Yığını
+                  </h2>
+                  <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Diller, frameworkler ve altyapı araçları
+                  </p>
+                </header>
 
-      <ProjectModal
-        project={selectedProject}
-        onClose={() => setSelectedProject(null)}
-        onCopyEmail={() => handleCopyEmail('modal')}
-        emailCopied={copiedSource === 'modal'}
-        email={PROFILE.email}
-      />
+                {/* Interactive Category Filter Chips */}
+                <div
+                  className="flex flex-wrap gap-gutter-xs"
+                  role="group"
+                  aria-label="Teknoloji kategorisi filtrele"
+                >
+                  {STACK_FILTERS.map((filter) => {
+                    const active = activeStackCategory === filter.id;
+                    return (
+                      <button
+                        key={filter.id}
+                        type="button"
+                        onClick={() => setActiveStackCategory(filter.id)}
+                        aria-pressed={active}
+                        className={`px-gutter-md py-gutter-xs rounded-sm font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary cursor-pointer ${
+                          active
+                            ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
+                            : 'bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary'
+                        }`}
+                      >
+                        {filter.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Stack Tags */}
+                <div id="stack-grid" className="flex flex-wrap gap-gutter-sm">
+                  {visibleStackItems.map((item) => (
+                    <span
+                      key={item.label}
+                      className="px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
+                    >
+                      {item.label}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <p className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                + React / TypeScript / React Native
+              </p>
+            </motion.article>
+
+            {/* 6. Experience Card (7 cols) */}
+            <motion.article
+              {...cardMotion(0.1)}
+              className="md:col-span-6 lg:col-span-7 flex flex-col justify-between gap-gutter-lg p-card-padding rounded-bento bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"
+            >
+              <header className="flex flex-col gap-gutter-xs">
+                <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
+                  Deneyim
+                </h2>
+                <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Kurumsal stajlar ve ürün teslimatları
+                </p>
+              </header>
+
+              <div className="grid grid-cols-1 gap-gutter-md">
+                {EXPERIENCE.map((exp) => (
+                  <div
+                    key={exp.id}
+                    className="p-gutter-lg rounded-md bg-light-surface-container-low dark:bg-dark-surface-container flex flex-col gap-gutter-xs"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-gutter-sm">
+                      <h3 className="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">
+                        {exp.role}
+                      </h3>
+                      <span className="font-label text-label-md text-light-primary dark:text-dark-primary tabular-nums">
+                        {exp.period}
+                      </span>
+                    </div>
+                    <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                      {exp.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </motion.article>
+
+            {/* 7. Community & Leadership Card (8 cols) */}
+            <motion.article
+              {...cardMotion(0.12)}
+              className="md:col-span-4 lg:col-span-8 flex flex-col justify-between gap-gutter-lg p-card-padding rounded-bento bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"
+            >
+              <header className="flex flex-col gap-gutter-xs">
+                <span className="font-label text-label-md text-light-primary dark:text-dark-primary">
+                  {COMMUNITY.eyebrow}
+                </span>
+                <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
+                  {COMMUNITY.title}
+                </h2>
+              </header>
+
+              <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose text-pretty">
+                {COMMUNITY.description}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-gutter-sm">
+                {COMMUNITY.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </motion.article>
+
+            {/* 8. Contact & Stack Signature Card (4 cols) */}
+            <motion.article
+              {...cardMotion(0.14)}
+              className="md:col-span-2 lg:col-span-4 flex flex-col justify-between gap-gutter-lg p-card-padding rounded-bento bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"
+            >
+              <header className="flex flex-col gap-gutter-xs">
+                <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
+                  İletişim
+                </h2>
+                <p className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant break-all">
+                  {PROFILE.email}
+                </p>
+              </header>
+
+              <div className="flex flex-col gap-gutter-sm">
+                <button
+                  id="copy-email-btn"
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="inline-flex items-center justify-center gap-gutter-sm w-full px-gutter-lg py-gutter-md rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary cursor-pointer"
+                >
+                  {emailCopied ? (
+                    <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  )}
+                  <span id="copy-email-label" className="font-label text-label-md">
+                    {emailCopied ? 'Kopyalandı!' : 'E-postayı Kopyala'}
+                  </span>
+                </button>
+                <p className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-center">
+                  {PROFILE.stackSignature}
+                </p>
+              </div>
+            </motion.article>
+          </main>
+        </div>
+      </div>
     </MotionConfig>
   );
 }
